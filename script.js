@@ -146,6 +146,13 @@ function normalizarFila(raw, filaPorDefecto) {
         observacionGeneral: String(r.OBSERVACION_GENERAL ?? ''),
         observacionAdicional: String(r.OBSERVACION_ADICIONAL ?? ''),
         autorizador: String(r.AUTORIZADOR ?? '').trim(),
+        // Columnas nuevas (si están vacías se usa el DETALLE_JSON)
+        sexo: String(r.SEXO ?? '').trim(),
+        telefono: String(r.TELEFONO ?? '').trim(),
+        admision: String(r.ADMISION ?? '').trim(),
+        direccion: String(r.DIRECCION ?? ''),
+        departamento: String(r.DEPARTAMENTO ?? '').trim(),
+        ciudad: String(r.CIUDAD ?? '').trim(),
         detalle
     };
 }
@@ -169,9 +176,10 @@ function datosDeRegistro(r) {
     return {
         consecutivo: r.consecutivo, fecha: r.fecha || hoyColombia(),
         tipoDocumento: r.tipoDocumento, documento: r.documento, nombres: r.nombres,
-        sexo: d.sexo || '', empresa: r.empresa, especialidad: r.especialidad,
-        telefono: d.telefono || '', admision: d.admision || '', direccion: d.direccion || '',
-        departamento: d.departamento || '', ciudad: d.ciudad || '',
+        sexo: r.sexo || d.sexo || '', empresa: r.empresa, especialidad: r.especialidad,
+        telefono: r.telefono || d.telefono || '', admision: r.admision || d.admision || '',
+        direccion: r.direccion || d.direccion || '',
+        departamento: r.departamento || d.departamento || '', ciudad: r.ciudad || d.ciudad || '',
         observacionGeneral: r.observacionGeneral, observacionAdicional: r.observacionAdicional,
         autorizador: r.autorizador, productos, incompleto,
         reconstruido: !r.detalle
@@ -248,6 +256,13 @@ function aPayload(d, t) {
         OBSERVACION_GENERAL: d.observacionGeneral,
         OBSERVACION_ADICIONAL: d.observacionAdicional,
         AUTORIZADOR: d.autorizador,
+        // Columnas nuevas (deben llamarse igual en la hoja)
+        SEXO: d.sexo,
+        TELEFONO: d.telefono,
+        ADMISION: d.admision,
+        DIRECCION: d.direccion,
+        DEPARTAMENTO: d.departamento,
+        CIUDAD: d.ciudad,
         DETALLE_JSON: JSON.stringify(detalle)
     };
 }
