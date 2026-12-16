@@ -1,4 +1,4 @@
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxU_vSP6GEZZNBhqSkIgvQVVctoeb8iUVhBcoppsVuKOYd5aBimg34FKUoLQSyv549aQA/exec';
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw-XAPza_WBcWtC8h3rSmhHDlILbtdPGw7LyCib_Qp4A0PJDxfgPkrotaFOG-GJeAQh/exec';
 const { jsPDF } = window.jspdf;
 
 // Ruta del logo - AJUSTA ESTA RUTA SEGÚN TU ARCHIVO
