@@ -102,7 +102,7 @@ tbody td.actions-cell { grid-column: 1 / -1; flex-direction: row; align-items: c
 tbody td.actions-cell::before { content: none; }
 td.clickable { cursor: pointer; }
 td.clickable:hover { color: var(--brand); }
-.empty { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: var(--ink-soft); }
+tbody td.empty { grid-column: 1 / -1 !important; display: block; text-align: center; padding: 40px 20px; color: var(--ink-soft); font-weight: 400; }
 .empty::before { content: none !important; }
 
 /* ==================== FORMULARIOS Y BOTONES ==================== */
