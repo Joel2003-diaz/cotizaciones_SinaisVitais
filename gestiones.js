@@ -13,7 +13,7 @@
         return;
     }
 
-    const GESTIONES_URL = 'https://script.google.com/macros/s/AKfycbw-XAPza_WBcWtC8h3rSmhHDlILbtdPGw7LyCib_Qp4A0PJDxfgPkrotaFOG-GJeAQh/exec';
+    const GESTIONES_URL = 'https://script.google.com/macros/s/AKfycbzcptd-Ql6p1FNv2WWHDtsKRiZTDLvHAUlt6q2ykfTfdIPbcTYQ4ty0akgu888kjFLF/exec';
     const EPS_TODAS = 'todas las eps';
     const VIGENCIA_MS = 60000;
     const PAGINA = 20;
