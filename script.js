@@ -1,4 +1,4 @@
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw-XAPza_WBcWtC8h3rSmhHDlILbtdPGw7LyCib_Qp4A0PJDxfgPkrotaFOG-GJeAQh/exec';
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxU_vSP6GEZZNBhqSkIgvQVVctoeb8iUVhBcoppsVuKOYd5aBimg34FKUoLQSyv549aQA/exec';
 const { jsPDF } = window.jspdf;
 
 // Ruta del logo - AJUSTA ESTA RUTA SEGÚN TU ARCHIVO
@@ -196,9 +196,9 @@ function productoHTML(p = {}) {
             <button type="button" class="btn-eliminar-producto icon-btn" aria-label="Eliminar producto" title="Eliminar producto"><i class="fas fa-trash-alt"></i></button>
         </div>
         <div class="producto-grid">
-            <div class="field producto-cups"><span>CUPS (opcional)</span>
+            <div class="field producto-cups"><span>CUPS o palabra clave (opcional)</span>
                 <div class="cups-row">
-                    <input type="text" class="cups" inputmode="numeric" maxlength="6" placeholder="Ej: 053202" value="${v(p.cups)}" aria-label="CUPS">
+                    <input type="text" class="cups" placeholder="Ej: 053202 o clavo" value="${v(p.cups)}" aria-label="CUPS o palabra clave" autocomplete="off">
                     <button type="button" class="btn btn-soft btn-buscar-cups"><i class="fas fa-search"></i> Buscar</button>
                 </div>
             </div>
@@ -216,7 +216,7 @@ function productoHTML(p = {}) {
 }
 function leerProductos(root) {
     return $$('.producto-item', root).map(el => ({
-        cups: ($('.cups', el)?.value || '').trim(),
+        cups: (v => /^\d{1,6}$/.test(v) ? v : '')(($('.cups', el)?.value || '').trim()),
         descripcion: $('.servicio-cotizado', el).value.trim(),
         cantidad: parseFloat($('.cantidad', el).value) || 0,
         valorUnitario: parseFloat($('.valor-unitario', el).value) || 0,
@@ -459,7 +459,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function mostrarTab(nombre) {
         $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === nombre)));
         $$('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== nombre; });
-        history.replaceState(null, '', nombre === 'registros' ? '#registros' : '#nueva');
+        history.replaceState(null, '', '#' + nombre);
         if (nombre === 'registros') { if (!estado.cargado && !estado.cargando) cargarRegistros(); else renderRegistros(); }
     }
     $$('[data-tab]').forEach(b => b.addEventListener('click', () => mostrarTab(b.dataset.tab)));
@@ -848,6 +848,6 @@ document.addEventListener('DOMContentLoaded', function () {
     /* ---------- Inicio ---------- */
     recalcular();
     mostrarMensaje('info', 'Completa los campos obligatorios (*) para generar la cotización');
-    mostrarTab(location.hash === '#registros' ? 'registros' : 'nueva');
+    mostrarTab(['registros', 'gestiones'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nueva');
     if (location.hash !== '#registros') cargarRegistros(); // precarga para sugerir consecutivo y detectar duplicados
 });
