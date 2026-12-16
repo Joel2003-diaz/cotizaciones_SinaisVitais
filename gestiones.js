@@ -46,9 +46,13 @@
             try {
                 const res = await fetch(GESTIONES_URL + '?action=listar', { cache: 'no-store' });
                 if (!res.ok) throw new Error('Error ' + res.status);
-                const json = await res.json();
+                const fin = '…' + GESTIONES_URL.slice(-10);
+                let json;
+                try { json = await res.json(); }
+                catch (e) { throw new Error('La URL (' + fin + ') no devolvió datos JSON. Revisa que la implementación tenga acceso para «Cualquier persona».'); }
+                if (Array.isArray(json)) throw new Error('La URL (' + fin + ') devuelve COTIZACIONES, no gestiones. Es la URL de otro script.');
                 if (json.error) throw new Error(json.error);
-                if (!Array.isArray(json.data)) throw new Error('La URL de Gestiones no devolvió la lista esperada');
+                if (!Array.isArray(json.data)) throw new Error('La URL (' + fin + ') no devolvió la lista de gestiones.');
                 datos = json.data.map(r => ({ ...r, cups: cups6(r.cups) }));
                 cargadoEn = Date.now();
                 return datos;
@@ -76,19 +80,27 @@
         const todas = delCups.filter(g => eps(g.empresa) === EPS_TODAS);
         return todas.length ? { origen: 'todas', filas: todas } : null;
     }
-    // Por palabra clave: gestiones de esa EPS y de "TODAS LAS EPS"
+    // Por palabra clave: las de esa EPS; si no hay ninguna, las de "TODAS LAS EPS"
     function buscarPalabra(texto, empresa) {
         const ws = limpiar(texto).split(' ').filter(Boolean);
         if (!ws.length) return [];
         const e = eps(empresa);
-        return lista()
-            .filter(g => { const ge = eps(g.empresa); return ge === e || ge === EPS_TODAS; })
+        const evaluar = esDeLaEps => lista()
+            .filter(g => esDeLaEps(eps(g.empresa)))
             .map(g => {
                 const d = limpiar(g.descripcion), todo = d + ' ' + limpiar(g.cups + ' ' + g.paquete);
-                if (!ws.every(w => todo.includes(w))) return null;
-                return { g, puntos: (eps(g.empresa) === e ? 0 : 10) + (ws.every(w => d.includes(w)) ? 0 : 1) };
+                return ws.every(w => todo.includes(w)) ? { g, puntos: ws.every(w => d.includes(w)) ? 0 : 1 } : null;
             })
-            .filter(Boolean).sort((a, b) => a.puntos - b.puntos).slice(0, 30).map(x => x.g);
+            .filter(Boolean).sort((a, b) => a.puntos - b.puntos).map(x => x.g);
+        const propias = evaluar(x => x === e);
+        return (propias.length ? propias : evaluar(x => x === EPS_TODAS)).slice(0, 30);
+    }
+    // Valor de respaldo: si la gestión de la EPS no trae valor, se toma el de "TODAS LAS EPS"
+    function valorDe(g) {
+        if (Number(g.valor)) return Number(g.valor);
+        const alt = lista().find(x => eps(x.empresa) === EPS_TODAS && Number(x.valor) &&
+            (g.cups ? x.cups === g.cups : limpiar(x.descripcion) === limpiar(g.descripcion)));
+        return alt ? Number(alt.valor) : 0;
     }
     function existeDescripcion(desc, empresa) {
         const e = eps(empresa), d = limpiar(desc);
@@ -202,7 +214,8 @@
             } else {
                 filas = buscarPalabra(texto, selEps.value);
                 if (!filas.length) { mostrarMensaje('info', `Sin resultados para «${texto}» en esta EPS. Prueba con otra palabra o escribe la observación a mano.`); return; }
-                titulo = `${filas.length} resultado${filas.length > 1 ? 's' : ''} para «${texto}»`;
+                titulo = `${filas.length} resultado${filas.length > 1 ? 's' : ''} para «${texto}»` +
+                    (filas.every(x => eps(x.empresa) === EPS_TODAS) ? ' (sin gestión propia de esta EPS: se usa «TODAS LAS EPS»)' : '');
             }
             g = filas.length === 1 ? filas[0] : await elegir(filas, titulo);
         } finally { btn.disabled = false; }
@@ -216,7 +229,8 @@
         }
         const desc = $('.servicio-cotizado', item), val = $('.valor-unitario', item);
         if (!desc.value.trim() && g.descripcion) { desc.value = g.descripcion; disparar(desc); }
-        if (!val.value && Number(g.valor)) { val.value = Number(g.valor); disparar(val); }
+        const valorFinal = valorDe(g);
+        if (!val.value && valorFinal) { val.value = valorFinal; disparar(val); }
 
         const deTodas = eps(g.empresa) === EPS_TODAS && eps(g.empresa) !== eps(selEps.value);
         mostrarMensaje('success', deTodas ? 'Paquete Qx cargado (gestión de «TODAS LAS EPS»)' : 'Paquete Qx cargado en la observación' + aviso);
