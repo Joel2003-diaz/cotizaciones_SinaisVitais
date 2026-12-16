@@ -196,6 +196,12 @@ function productoHTML(p = {}) {
             <button type="button" class="btn-eliminar-producto icon-btn" aria-label="Eliminar producto" title="Eliminar producto"><i class="fas fa-trash-alt"></i></button>
         </div>
         <div class="producto-grid">
+            <div class="field producto-cups"><span>CUPS (opcional)</span>
+                <div class="cups-row">
+                    <input type="text" class="cups" inputmode="numeric" maxlength="6" placeholder="Ej: 053202" value="${v(p.cups)}" aria-label="CUPS">
+                    <button type="button" class="btn btn-soft btn-buscar-cups"><i class="fas fa-search"></i> Buscar</button>
+                </div>
+            </div>
             <div class="field req producto-desc"><span>Descripción</span>
                 <input type="text" class="servicio-cotizado" required placeholder="Descripción detallada del servicio" value="${v(p.descripcion)}" aria-label="Descripción"></div>
             <div class="field req"><span>Cantidad</span>
@@ -210,6 +216,7 @@ function productoHTML(p = {}) {
 }
 function leerProductos(root) {
     return $$('.producto-item', root).map(el => ({
+        cups: ($('.cups', el)?.value || '').trim(),
         descripcion: $('.servicio-cotizado', el).value.trim(),
         cantidad: parseFloat($('.cantidad', el).value) || 0,
         valorUnitario: parseFloat($('.valor-unitario', el).value) || 0,
@@ -371,7 +378,7 @@ function generarContenidoPDF(d, t) {
 
             <div style="margin-bottom:5mm;">
                 <div style="font-weight:bold; margin-bottom:1mm; font-size:9pt;">Observación</div>
-                <div style="border:1px solid #000; padding:2mm; min-height:10mm; font-size:8pt;">${esc(d.observacionGeneral)}</div>
+                <div style="border:1px solid #000; padding:2mm; min-height:10mm; font-size:8pt; white-space:pre-wrap;">${esc(d.observacionGeneral)}</div>
             </div>
 
             <div style="text-align:right; font-size:9pt; margin-top:5mm;">
