@@ -32,6 +32,10 @@
                 <i class="fas fa-folder-open"></i> Cotizaciones realizadas
                 <span class="badge" id="badgeRegistros" hidden>0</span>
             </button>
+            <button type="button" class="tab" role="tab" data-tab="gestiones" aria-selected="false">
+                <i class="fas fa-clipboard-list"></i> Gestiones
+                <span class="badge" id="gBadge" hidden>0</span>
+            </button>
         </nav>
     </div>
 
@@ -157,7 +161,7 @@
             <section class="block" id="productosSection">
                 <div class="block__head">
                     <h2>Productos y servicios</h2>
-                    <p>Agrega una línea por cada producto o servicio cotizado.</p>
+                    <p>Agrega una línea por cada producto o servicio cotizado. Con el CUPS puedes traer el paquete Qx desde Gestiones.</p>
                 </div>
                 <div class="block__fields block__fields--stack">
                     <div id="productosContainer"></div>
@@ -323,6 +327,37 @@
     </div>
     <div class="more"><button type="button" id="btnMas" class="btn btn-secondary" hidden>Mostrar más</button></div>
 </section>
+
+<!-- ============ MÓDULO 3: GESTIONES ============ -->
+<section data-panel="gestiones" role="tabpanel" hidden>
+    <div class="page-head page-head--row">
+        <div>
+            <h1>Gestiones</h1>
+            <p>Procedimientos con su paquete Qx por EPS. Lo que registres aquí se autorrellena al cotizar.</p>
+        </div>
+        <div class="g-actions">
+            <button type="button" id="gRefrescar" class="btn btn-secondary"><i class="fas fa-rotate"></i> Actualizar</button>
+            <button type="button" id="gNueva" class="btn btn-primary"><i class="fas fa-plus"></i> Nueva gestión</button>
+        </div>
+    </div>
+
+    <div class="g-layout">
+        <aside class="g-side" aria-label="Filtrar por EPS">
+            <h3>Filtrar por EPS</h3>
+            <div id="gMenu" class="g-menu"></div>
+        </aside>
+        <div class="g-main">
+            <div class="field g-search">
+                <label for="gBuscar" class="sr-only">Buscar</label>
+                <input type="search" id="gBuscar" placeholder="Buscar por CUPS, descripción, empresa o especialidad..." autocomplete="off">
+            </div>
+            <p class="results-count" id="gConteo" aria-live="polite"></p>
+            <div id="gLista" class="g-list"></div>
+            <div id="gEstado" class="state" hidden></div>
+            <div class="more"><button type="button" id="gMas" class="btn btn-secondary" hidden>Mostrar más</button></div>
+        </div>
+    </div>
+</section>
 </main>
 
 <!-- ============ EDITOR (panel lateral) ============ -->
@@ -351,23 +386,55 @@
     </form>
 </dialog>
 
+<!-- ============ NUEVA / EDITAR GESTIÓN ============ -->
+<dialog id="gDialog" class="drawer" aria-labelledby="gTitulo">
+    <form id="gForm" novalidate>
+        <header class="drawer__head">
+            <div>
+                <h2 id="gTitulo">Nueva gestión</h2>
+                <p>Se usará para autorrellenar las cotizaciones.</p>
+            </div>
+            <button type="button" class="icon-btn" id="gCerrar" aria-label="Cerrar"><i class="fas fa-xmark"></i></button>
+        </header>
+        <div class="drawer__body">
+            <section class="block">
+                <div class="block__fields">
+                    <input type="hidden" id="gRowId">
+                    <div class="field"><label for="gCups">Código CUPS (opcional)</label>
+                        <input type="text" id="gCups" inputmode="numeric" maxlength="6" pattern="\d{6}" title="6 dígitos" placeholder="Ej: 053202" autocomplete="off"></div>
+                    <div class="field req"><label for="gEmpresa">Empresa / EPS</label>
+                        <select id="gEmpresa" required></select></div>
+                    <div class="field req"><label for="gEspecialidad">Especialidad</label>
+                        <select id="gEspecialidad" required></select></div>
+                    <div class="field req"><label for="gValor">Valor parametrizado</label>
+                        <input type="number" id="gValor" min="0" step="0.01" required placeholder="$"></div>
+                    <div class="field req span-2"><label for="gDescripcion">Descripción del procedimiento</label>
+                        <textarea id="gDescripcion" rows="2" required></textarea></div>
+                    <div class="field req span-2"><label for="gPaquete">Paquete de Qx (se copia a la observación del PDF)</label>
+                        <textarea id="gPaquete" rows="4" required></textarea></div>
+                    <div class="field req"><label for="gVisto">Visto bueno por</label>
+                        <input type="text" id="gVisto" required autocomplete="off"></div>
+                    <div class="field req"><label for="gDocumento">Documento del paciente</label>
+                        <input type="text" id="gDocumento" required></div>
+                    <div class="field req span-2"><label for="gNombre">Nombre del paciente</label>
+                        <input type="text" id="gNombre" required></div>
+                </div>
+            </section>
+        </div>
+        <footer class="drawer__foot">
+            <div></div>
+            <div class="drawer__buttons">
+                <button type="button" class="btn btn-ghost" id="gCancelar">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="gGuardar"><i class="fas fa-save"></i> Guardar</button>
+            </div>
+        </footer>
+    </form>
+</dialog>
+
 <div id="responseMessage" class="toast" role="status" aria-live="polite"></div>
 
+<!-- IMPORTANTE: gestiones.js va DESPUÉS de script.js -->
 <script src="script.js"></script>
-<script src="gestiones-lookup.js"></script>
+<script src="gestiones.js"></script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
